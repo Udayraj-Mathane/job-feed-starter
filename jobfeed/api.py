@@ -4,10 +4,13 @@ from typing import Optional
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from jobfeed.feed import load, search
 
-DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "jobs.json"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_PATH = ROOT_DIR / "data" / "jobs.json"
+INDEX_PATH = ROOT_DIR / "index.html"
 
 app = FastAPI(title="Job Feed API")
 app.add_middleware(
@@ -16,6 +19,18 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+
+
+@app.get("/")
+def index():
+    """Serve the mobile-first fresher job feed page."""
+    return FileResponse(str(INDEX_PATH))
+
+
+@app.get("/data/jobs.json")
+def jobs_json():
+    """Serve raw jobs.json for the static frontend."""
+    return FileResponse(str(DATA_PATH), media_type="application/json")
 
 
 @app.get("/jobs")

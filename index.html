@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresher Job Feed</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --badge-green-bg: #ecfdf5;
+      --badge-green-text: #047857;
+      --badge-slate-bg: #f3f4f6;
+      --badge-slate-text: #374151;
+      --shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      padding: 14px 0 12px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .count-pill {
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="search"],
+    select {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="search"]:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .main {
+      padding: 16px 0 40px;
+    }
+
+    .feed-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .job-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .company {
+      margin: 3px 0 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 550;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--badge-slate-bg);
+      color: var(--badge-slate-text);
+    }
+
+    .badge-exp {
+      background: var(--badge-green-bg);
+      color: var(--badge-green-text);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 6px;
+      border-top: 1px solid #f3f4f6;
+      margin-top: auto;
+    }
+
+    .posted {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .apply-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--primary);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background-color 0.15s;
+      min-height: 36px;
+    }
+
+    .apply-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .state-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .state-box p {
+      margin: 0 0 12px;
+    }
+
+    .reset-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: #dbeafe;
+    }
+
+    @media (min-width: 640px) {
+      h1 {
+        font-size: 1.45rem;
+      }
+
+      .controls {
+        flex-direction: row;
+        align-items: end;
+      }
+
+      .control-search {
+        flex: 2;
+      }
+
+      .control-city {
+        flex: 1;
+      }
+
+      .feed-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="title-row">
+          <div>
+            <h1>Fresher Job Feed</h1>
+            <p class="subtitle">Entry-level roles (0–1 yr, Fresher &amp; Internships), newest first</p>
+          </div>
+          <span id="jobCount" class="count-pill">Loading...</span>
+        </div>
+
+        <div class="controls">
+          <div class="control-group control-search">
+            <label for="searchInput">Search role or company</label>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="e.g. analyst, intern, Acme..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="control-group control-city">
+            <label for="cityFilter">City</label>
+            <select id="cityFilter">
+              <option value="">All cities</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div id="feed" class="feed-grid" aria-live="polite">
+        <div class="state-box">Loading fresher jobs...</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const CITY_ALIASES = {
+      bangalore: "Bengaluru",
+      gurgaon: "Gurugram",
+      delhi: "New Delhi",
+      "navi mumbai": "Mumbai",
+    };
+
+    function toTitleCase(str) {
+      return str.replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
+
+    function normalizeCity(city) {
+      const c = String(city || "").trim().toLowerCase();
+      return CITY_ALIASES[c] || toTitleCase(c);
+    }
+
+    function minYears(experience) {
+      const e = String(experience || "").toLowerCase();
+      if (e.includes("fresher") || e.includes("intern")) {
+        return 0;
+      }
+      const nums = e.match(/\d+/g);
+      return nums ? Math.min(...nums.map(Number)) : null;
+    }
+
+    function isFresher(job) {
+      const y = minYears(job.experience);
+      return y !== null && y <= 1;
+    }
+
+    function dedupe(jobs) {
+      const seen = new Set();
+      const out = [];
+      for (const job of jobs) {
+        const key = [
+          String(job.company || "").trim().toLowerCase(),
+          String(job.title || "").trim().toLowerCase(),
+          normalizeCity(job.city).toLowerCase(),
+        ].join("||");
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(job);
+        }
+      }
+      return out;
+    }
+
+    function buildFresherFeed(jobs) {
+      return dedupe(jobs)
+        .filter(isFresher)
+        .map((job) => ({
+          ...job,
+          city: normalizeCity(job.city),
+        }))
+        .sort((a, b) => String(b.posted_on || "").localeCompare(String(a.posted_on || "")));
+    }
+
+    function formatDate(isoDate) {
+      if (!isoDate) return "";
+      const date = new Date(isoDate + "T00:00:00");
+      if (Number.isNaN(date.getTime())) return isoDate;
+      return date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+    }
+
+    const searchInput = document.getElementById("searchInput");
+    const cityFilter = document.getElementById("cityFilter");
+    const feedEl = document.getElementById("feed");
+    const countEl = document.getElementById("jobCount");
+
+    let fresherJobs = [];
+
+    function populateCities(jobs) {
+      const cities = [...new Set(jobs.map((j) => j.city))].sort((a, b) =>
+        a.localeCompare(b)
+      );
+      for (const city of cities) {
+        const opt = document.createElement("option");
+        opt.value = city;
+        opt.textContent = city;
+        cityFilter.appendChild(opt);
+      }
+    }
+
+    function renderJobs() {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedCity = cityFilter.value;
+
+      const filtered = fresherJobs.filter((job) => {
+        if (selectedCity && job.city !== selectedCity) return false;
+        if (query) {
+          const title = String(job.title || "").toLowerCase();
+          const company = String(job.company || "").toLowerCase();
+          if (!title.includes(query) && !company.includes(query)) return false;
+        }
+        return true;
+      });
+
+      countEl.textContent =
+        filtered.length === fresherJobs.length
+          ? `${filtered.length} jobs`
+          : `${filtered.length} of ${fresherJobs.length}`;
+
+      feedEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "state-box";
+        empty.style.gridColumn = "1 / -1";
+
+        const msg = document.createElement("p");
+        msg.textContent = "No fresher jobs match your current filters.";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "reset-btn";
+        btn.textContent = "Clear filters";
+        btn.addEventListener("click", () => {
+          searchInput.value = "";
+          cityFilter.value = "";
+          renderJobs();
+        });
+
+        empty.append(msg, btn);
+        feedEl.appendChild(empty);
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const job of filtered) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const headingWrap = document.createElement("div");
+        const title = document.createElement("h2");
+        title.className = "job-title";
+        title.textContent = job.title || "Untitled Role";
+
+        const company = document.createElement("p");
+        company.className = "company";
+        company.textContent = job.company || "";
+
+        headingWrap.append(title, company);
+        top.appendChild(headingWrap);
+
+        const badges = document.createElement("div");
+        badges.className = "badges";
+
+        const cityBadge = document.createElement("span");
+        cityBadge.className = "badge";
+        cityBadge.textContent = job.city;
+
+        const expBadge = document.createElement("span");
+        expBadge.className = "badge badge-exp";
+        expBadge.textContent = job.experience;
+
+        badges.append(cityBadge, expBadge);
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+
+        const posted = document.createElement("span");
+        posted.className = "posted";
+        posted.textContent = `Posted ${formatDate(job.posted_on)}`;
+
+        const link = document.createElement("a");
+        link.className = "apply-btn";
+        link.href = job.url || "#";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Apply";
+
+        footer.append(posted, link);
+        card.append(top, badges, footer);
+        fragment.appendChild(card);
+      }
+
+      feedEl.appendChild(fragment);
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("./data/jobs.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rawJobs = await res.json();
+        fresherJobs = buildFresherFeed(rawJobs);
+        populateCities(fresherJobs);
+
+        const params = new URLSearchParams(window.location.search);
+        const qParam = params.get("q");
+        const cityParam = params.get("city");
+        if (qParam) searchInput.value = qParam;
+        if (cityParam) {
+          const normalized = normalizeCity(cityParam);
+          if ([...cityFilter.options].some((o) => o.value === normalized)) {
+            cityFilter.value = normalized;
+          }
+        }
+
+        renderJobs();
+      } catch (err) {
+        countEl.textContent = "Error";
+        feedEl.innerHTML = "";
+        const box = document.createElement("div");
+        box.className = "state-box";
+        box.style.gridColumn = "1 / -1";
+        box.innerHTML =
+          "<p>Could not load <code>data/jobs.json</code>. Serve this folder over HTTP (for example <code>python -m http.server</code>) or deploy as a static site.</p>";
+        feedEl.appendChild(box);
+      }
+    }
+
+    searchInput.addEventListener("input", renderJobs);
+    cityFilter.addEventListener("change", renderJobs);
+
+    init();
+  </script>
+</body>
+</html>
