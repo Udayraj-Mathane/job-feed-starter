@@ -8,7 +8,7 @@ def load(path="data/jobs.json"):
         return json.load(f)
 
 def normalize_city(city):
-    c = city.strip().lower()
+    c = (city or "").strip().lower()
     return CITY_ALIASES.get(c, c.title())
 
 def min_years(experience):
@@ -21,7 +21,7 @@ def min_years(experience):
 
 def is_fresher(job):
     """A post is for freshers if it accepts 0 or 1 years."""
-    y = min_years(job["experience"])
+    y = min_years(job.get("experience"))
     return y is not None and y <= 1
 
 def dedupe(jobs):
@@ -29,9 +29,9 @@ def dedupe(jobs):
     seen, out = set(), []
     for j in jobs:
         k = (
-            j["company"].strip().lower(),
-            j["title"].strip().lower(),
-            normalize_city(j["city"]).lower(),
+            (j.get("company") or "").strip().lower(),
+            (j.get("title") or "").strip().lower(),
+            normalize_city(j.get("city") or "").lower(),
         )
         if k not in seen:
             seen.add(k)
@@ -40,3 +40,22 @@ def dedupe(jobs):
 
 def fresher_feed(jobs):
     return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs) if is_fresher(j)]
+
+def search(jobs, city=None, role_contains=None, fresher_only=True):
+    """Filter deduplicated jobs by city, role substring, and fresher status, sorted newest first."""
+    target_city = normalize_city(city).lower() if city and city.strip() else None
+    query = role_contains.strip().lower() if role_contains and role_contains.strip() else None
+
+    results = []
+    for j in dedupe(jobs):
+        if fresher_only and not is_fresher(j):
+            continue
+        norm_city = normalize_city(j.get("city") or "")
+        if target_city and norm_city.lower() != target_city:
+            continue
+        if query and query not in (j.get("title") or "").lower():
+            continue
+        results.append(dict(j, city=norm_city))
+
+    results.sort(key=lambda j: j.get("posted_on") or "", reverse=True)
+    return results
